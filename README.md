@@ -85,6 +85,22 @@ offset=129  ; -500 ~ 500
 - 没装 Start11 时插件不会做任何事（找不到 `SDTaskbar` 就不接管）。
 - 与「守护服务」之类的方案互不影响。
 
+## 双端同步
+
+GitHub 与 Gitee 各放一份镜像，内容始终一致：
+
+- GitHub：<https://github.com/vuens/TrafficMonitor-Start11Bind>
+- Gitee：<https://gitee.com/vuens/TrafficMonitor-Start11Bind>
+
+只改源码或文档时，用仓库里的 `publish.ps1` 一次推两端（会先自动提交，再推 GitHub、推 Gitee，最后核对两边 HEAD 是否相同）：
+
+```powershell
+.\publish.ps1 -Message "修 xxx"      # 自动编译 + 提交 + 双端推送
+.\publish.ps1 -NoBuild              # 源码没动、只改文档时
+```
+
+要结果码 `result=pushed-both` 才算成功；`github-failed` / `gitee-failed` / `gitee-unverified` 都表示另一边没跟上。
+
 ## 许可
 
 本仓库代码 MIT，见 [LICENSE](LICENSE)。
