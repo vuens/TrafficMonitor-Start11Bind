@@ -18,6 +18,15 @@ param(
 
 $ErrorActionPreference = 'Stop'
 function Emit($k, $v) { "$k=$v" }
+
+# 把用户名塞进 https 地址（不含令牌）：Windows 凭据管理器按「主机 + 用户名」存 PAT，
+# 地址里没有用户名时会找不到凭据，而 GCM 交互被禁用，push 就会直接失败。
+function WithUser([string]$url, [string]$user) {
+  if ($url -match '^https://[^@/]+@') { return $url }
+  if ($url -match '^https://(github\.com|gitee\.com)/(.+)$') { return "https://$user@$($Matches[1])/$($Matches[2])" }
+  return $url
+}
+
 Push-Location $PSScriptRoot
 try {
   # 0. 编译（只有头文件目录存在时才编）
@@ -49,14 +58,16 @@ try {
   Emit head $head
 
   # 2. GitHub
+  $ghPush = WithUser $GithubUrl $AuthorName
   git remote remove origin 2>$null | Out-Null
-  git remote add origin $GithubUrl
+  git remote add origin $ghPush
   $out = (& git push -u origin $Branch 2>&1 | Out-String)
   if ($LASTEXITCODE -ne 0) { Emit result 'github-failed'; Emit detail (($out -split "`n" | Where-Object { $_.Trim() } | Select-Object -Last 3) -join ' | '); exit 4 }
 
   # 3. Gitee
+  $gtPush = WithUser $GiteeUrl $AuthorName
   git remote remove gitee 2>$null | Out-Null
-  git remote add gitee $GiteeUrl
+  git remote add gitee $gtPush
   $out = (& git push -u gitee $Branch 2>&1 | Out-String)
   if ($LASTEXITCODE -ne 0) { Emit result 'gitee-failed'; Emit detail (($out -split "`n" | Where-Object { $_.Trim() } | Select-Object -Last 3) -join ' | '); exit 5 }
 
