@@ -1,0 +1,14 @@
+# 编译产物
+*.dll
+*.lib
+*.exp
+*.obj
+*.pdb
+
+# 插件接口头（来自 TrafficMonitor 源码，不随仓库分发）
+include/
+
+# 本地东西
+*.log
+*.user
+.vs/
